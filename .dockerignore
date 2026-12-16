@@ -1,0 +1,14 @@
+.git
+.env
+.env.*
+!.env.example
+.DS_Store
+.idea
+.vscode
+node_modules
+target
+public/build
+public/hot
+storage/logs/*
+storage/framework/sessions/*
+.cargo/config.local.toml
