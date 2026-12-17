@@ -1,10 +1,11 @@
-use laravel::auth::{Authenticatable, RememberToken};
+use laravel::auth::{Authenticatable, MustVerifyEmail, RememberToken};
 use laravel::hash::PasswordHash;
+use laravel::mail::Address;
 use laravel::model::{Faker, IntoCreate, create, factory, model};
 use laravel::time::Timestamp;
 
 #[model]
-#[derive(Authenticatable)]
+#[derive(Authenticatable, MustVerifyEmail)]
 pub struct User {
     pub id: u64,
     pub name: String,
@@ -18,6 +19,12 @@ pub struct User {
     pub updated_at: Timestamp,
 }
 
+impl From<&User> for Address {
+    fn from(user: &User) -> Self {
+        Address::new(&user.email).with_name(&user.name)
+    }
+}
+
 #[factory(User)]
 pub struct UserFactory;
 
@@ -26,12 +33,12 @@ impl UserFactory {
         create!(User {
             name: fake.name(),
             email: fake.unique().email(),
-            email_verified_at: laravel::now(),
+            email_verified_at: None::<Timestamp>,
             password: "password",
         })
     }
 
-    pub fn unverified(self) -> Self {
-        self.state(|user, _| user.email_verified_at(None::<Timestamp>))
+    pub fn verified(self) -> Self {
+        self.state(|user, _| user.email_verified_at(laravel::now()))
     }
 }

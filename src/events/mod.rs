@@ -1,6 +1,3 @@
-use laravel::event::Event;
+mod account_registered;
 
-#[derive(Event)]
-pub struct ExampleEvent {
-    pub id: u64,
-}
+pub use account_registered::AccountRegistered;
